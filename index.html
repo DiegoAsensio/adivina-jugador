@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adivina el Jugador de Fútbol Argentino</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .title {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        .flag {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .game-area {
+            margin: 30px 0;
+        }
+
+        .career-info {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #3498db;
+        }
+
+        .career-title {
+            color: #2c3e50;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .team-item {
+            background: white;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 4px solid #e74c3c;
+            font-size: 1.1em;
+            color: #2c3e50;
+        }
+
+        .input-section {
+            margin: 25px 0;
+        }
+
+        .guess-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            border: 2px solid #bdc3c7;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+        }
+
+        .guess-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .hint {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-style: italic;
+        }
+
+        .player-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            background: #bdc3c7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">Adivina el Jugador</h1>
+            <p class="subtitle">Fútbol Argentino</p>
+        </div>
+
+        <div id="gameContainer">
+            <div class="loading" id="loadingScreen">
+                <div class="spinner"></div>
+                <p>Cargando jugador...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class FutbolArgentinoGame {
+            constructor() {
+                this.currentPlayer = null;
+                this.gameContainer = document.getElementById('gameContainer');
+                this.playersDatabase = this.createPlayersDatabase();
+                this.startGame();
+            }
+
+            createPlayersDatabase() {
+                // Base de datos curada de jugadores argentinos con sus carreras reales
+                return [
+                    {
+                        id: 1,
+                        firstname: "Néstor",
+                        lastname: "Ortigoza",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Estudiantes", period: "2001-2004" },
+                            { team: "Arsenal", period: "2005-2006" },
+                            { team: "San Lorenzo", period: "2007-2012" },
+                            { team: "Paraguayan Club", period: "2013-2015" },
+                            { team: "San Lorenzo", period: "2016-2018" }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        firstname: "Leandro",
+                        lastname: "Romagnoli",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Estudiantes", period: "2003-2007" },
+                            { team: "San Lorenzo", period: "2008-2015" },
+                            { team: "Independiente", period: "2016-2018" },
+                            { team: "Defensa y Justicia", period: "2019-2020" }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        firstname: "Ignacio",
+                        lastname: "Piatti",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Estudiantes", period: "2005-2008" },
+                            { team: "Almería", period: "2009-2011" },
+                            { team: "San Lorenzo", period: "2012-2014" },
+                            { team: "Montreal Impact", period: "2014-2019" },
+                            { team: "San Lorenzo", period: "2020-2021" }
+                        ]
+                    },
+                    {
+                        id: 4,
+                        firstname: "Clemente",
+                        lastname: "Rodríguez",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Estudiantes", period: "1998-2001" },
+                            { team: "Boca Juniors", period: "2001-2013" },
+                            { team: "Tigre", period: "2014-2015" },
+                            { team: "Defensa y Justicia", period: "2016-2017" }
+                        ]
+                    },
+                    {
+                        id: 5,
+                        firstname: "Diego",
+                        lastname: "Buonanotte",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "River Plate", period: "2005-2008" },
+                            { team: "Málaga", period: "2008-2011" },
+                            { team: "Brighton", period: "2011-2014" },
+                            { team: "Gimnasia", period: "2015-2017" },
+                            { team: "Rosario Central", period: "2018-2020" }
+                        ]
+                    },
+                    {
+                        id: 6,
+                        firstname: "Pablo",
+                        lastname: "Pérez",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Estudiantes", period: "2006-2009" },
+                            { team: "Getafe", period: "2009-2012" },
+                            { team: "Newell's", period: "2012-2015" },
+                            { team: "Boca Juniors", period: "2015-2019" },
+                            { team: "Independiente", period: "2020-2021" }
+                        ]
+                    },
+                    {
+                        id: 7,
+                        firstname: "Maximiliano",
+                        lastname: "Rodríguez",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Newell's", period: "2000-2005" },
+                            { team: "Espanyol", period: "2005-2007" },
+                            { team: "Atlético Madrid", period: "2007-2010" },
+                            { team: "Liverpool", period: "2010-2012" },
+                            { team: "Newell's", period: "2012-2019" }
+                        ]
+                    },
+                    {
+                        id: 8,
+                        firstname: "Rubén",
+                        lastname: "Insúa",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "San Lorenzo", period: "1982-1988" },
+                            { team: "River Plate", period: "1988-1991" },
+                            { team: "Sevilla", period: "1991-1994" },
+                            { team: "San Lorenzo", period: "1994-1997" },
+                            { team: "Estudiantes", period: "1997-1999" }
+                        ]
+                    },
+                    {
+                        id: 9,
+                        firstname: "Nicolás",
+                        lastname: "Blandi",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Racing", period: "2008-2011" },
+                            { team: "Estudiantes", period: "2011-2013" },
+                            { team: "San Lorenzo", period: "2013-2017" },
+                            { team: "Colo-Colo", period: "2017-2019" },
+                            { team: "Racing", period: "2019-2021" }
+                        ]
+                    },
+                    {
+                        id: 10,
+                        firstname: "Sebastián",
+                        lastname: "Verón",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Estudiantes", period: "1993-1996" },
+                            { team: "Boca Juniors", period: "1996-1998" },
+                            { team: "Sampdoria", period: "1998-1999" },
+                            { team: "Lazio", period: "1999-2001" },
+                            { team: "Manchester United", period: "2001-2003" },
+                            { team: "Chelsea", period: "2003-2006" },
+                            { team: "Estudiantes", period: "2006-2014" }
+                        ]
+                    },
+                    {
+                        id: 11,
+                        firstname: "Gastón",
+                        lastname: "Fernández",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Estudiantes", period: "2004-2007" },
+                            { team: "Racing", period: "2007-2009" },
+                            { team: "Estudiantes", period: "2009-2012" },
+                            { team: "Estudiantes", period: "2013-2016" },
+                            { team: "Colón", period: "2017-2018" }
+                        ]
+                    },
+                    {
+                        id: 12,
+                        firstname: "Pablo",
+                        lastname: "Lugüercio",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Estudiantes", period: "2000-2003" },
+                            { team: "San Lorenzo", period: "2003-2006" },
+                            { team: "Racing", period: "2006-2008" },
+                            { team: "Huracán", period: "2009-2011" },
+                            { team: "Tigre", period: "2012-2013" }
+                        ]
+                    },
+                    {
+                        id: 13,
+                        firstname: "Hernán",
+                        lastname: "Barcos",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Estudiantes", period: "2003-2006" },
+                            { team: "Colo-Colo", period: "2006-2009" },
+                            { team: "Estudiantes", period: "2009-2011" },
+                            { team: "Grêmio", period: "2012-2014" },
+                            { team: "Palmeiras", period: "2015-2017" },
+                            { team: "Alianza Lima", period: "2018-2023" }
+                        ]
+                    },
+                    {
+                        id: 14,
+                        firstname: "Walter",
+                        lastname: "Erviti",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Banfield", period: "2001-2004" },
+                            { team: "Estudiantes", period: "2004-2007" },
+                            { team: "Olympiacos", period: "2007-2009" },
+                            { team: "Banfield", period: "2009-2013" },
+                            { team: "Rosario Central", period: "2014-2016" }
+                        ]
+                    },
+                    {
+                        id: 15,
+                        firstname: "Franco",
+                        lastname: "Díaz",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "River Plate", period: "2008-2011" },
+                            { team: "San Lorenzo", period: "2011-2014" },
+                            { team: "Estudiantes", period: "2014-2017" },
+                            { team: "Huracán", period: "2017-2019" },
+                            { team: "Tigre", period: "2020-2021" }
+                        ]
+                    },
+                    {
+    id: 16,
+    firstname: "Cristian",
+    lastname: "Campestrini",
+    nationality: "Argentina",
+    career: [
+        { team: "Rosario Central", period: "2001-2003" },
+        { team: "Argentinos Juniors", period: "2004-2005" },
+        { team: "Arsenal de Sarandí", period: "2008-2014" },
+        { team: "Olimpo", period: "2015-2016" }
+    ]
+},
+{
+    id: 17,
+    firstname: "Sebastián",
+    lastname: "Battaglia",
+    nationality: "Argentina",
+    career: [
+        { team: "Boca Juniors", period: "1998-2003" },
+        { team: "Villarreal", period: "2003-2005" },
+        { team: "Boca Juniors", period: "2005-2013" }
+    ]
+},
+{
+    id: 18,
+    firstname: "Jonathan",
+    lastname: "Bottinelli",
+    nationality: "Argentina",
+    career: [
+        { team: "San Lorenzo", period: "2002-2012" },
+        { team: "River Plate", period: "2012-2014" },
+        { team: "Arsenal de Sarandí", period: "2014-2016" },
+        { team: "Unión de Santa Fe", period: "2016-2018" }
+    ]
+},
+{
+    id: 19,
+    firstname: "Lucas",
+    lastname: "Licht",
+    nationality: "Argentina",
+    career: [
+        { team: "Gimnasia LP", period: "2001-2006" },
+        { team: "Racing Club", period: "2009-2012" },
+        { team: "Gimnasia LP", period: "2012-2021" }
+    ]
+},
+{
+    id: 20,
+    firstname: "Matías",
+    lastname: "Caruzzo",
+    nationality: "Argentina",
+    career: [
+        { team: "Argentinos Juniors", period: "2006-2010" },
+        { team: "Boca Juniors", period: "2010-2013" },
+        { team: "San Lorenzo", period: "2015-2018" },
+        { team: "Rosario Central", period: "2018-2021" }
+    ]
+},
+{
+    id: 21,
+    firstname: "Federico",
+    lastname: "Domínguez",
+    nationality: "Argentina",
+    career: [
+        { team: "Vélez Sarsfield", period: "1993-2002" },
+        { team: "River Plate", period: "2002-2003" },
+        { team: "Gimnasia LP", period: "2006-2008" },
+        { team: "Argentinos Juniors", period: "2008-2010" }
+    ]
+},
+{
+    id: 22,
+    firstname: "Ariel",
+    lastname: "Rojas",
+    nationality: "Argentina",
+    career: [
+        { team: "Godoy Cruz", period: "2008-2012" },
+        { team: "River Plate", period: "2012-2015" },
+        { team: "San Lorenzo", period: "2018-2019" },
+        { team: "Central Córdoba", period: "2019-2020" }
+    ]
+},
+{
+    id: 23,
+    firstname: "Facundo",
+    lastname: "Quignon",
+    nationality: "Argentina",
+    career: [
+        { team: "San Lorenzo", period: "2014-2017" },
+        { team: "Newell's", period: "2017-2018" },
+        { team: "Lanús", period: "2018-2021" }
+    ]
+},
+{
+    id: 24,
+    firstname: "Gonzalo",
+    lastname: "Bergessio",
+    nationality: "Argentina",
+    career: [
+        { team: "Instituto", period: "2003-2005" },
+        { team: "San Lorenzo", period: "2007-2009" },
+        { team: "Vélez Sarsfield", period: "2014-2015" },
+        { team: "Platense", period: "2021-2022" }
+    ]
+},
+{
+    id: 25,
+    firstname: "Nicolás",
+    lastname: "Navarro",
+    nationality: "Argentina",
+    career: [
+        { team: "Argentinos Juniors", period: "2004-2007" },
+        { team: "River Plate", period: "2009-2010" },
+        { team: "San Lorenzo", period: "2015-2018" },
+        { team: "Tigre", period: "2020-2021" }
+    ]
+},
+{
+    id: 26,
+    firstname: "Diego",
+    lastname: "Braghieri",
+    nationality: "Argentina",
+    career: [
+        { team: "Rosario Central", period: "2007-2012" },
+        { team: "Arsenal", period: "2013-2015" },
+        { team: "Lanús", period: "2016-2017" },
+        { team: "San Lorenzo", period: "2021-2022" }
+    ]
+},
+{
+    id: 27,
+    firstname: "Iván",
+    lastname: "Pillud",
+    nationality: "Argentina",
+    career: [
+        { team: "Tiro Federal", period: "2007-2008" },
+        { team: "Newell's", period: "2008-2009" },
+        { team: "Racing Club", period: "2010-2023" }
+    ]
+},
+{
+    id: 28,
+    firstname: "Mauricio",
+    lastname: "Caranta",
+    nationality: "Argentina",
+    career: [
+        { team: "Instituto", period: "1999-2005" },
+        { team: "Boca Juniors", period: "2007-2008" },
+        { team: "Rosario Central", period: "2012-2016" },
+        { team: "Talleres", period: "2016-2020" }
+    ]
+},
+{
+    id: 29,
+    firstname: "Mario",
+    lastname: "Bolatti",
+    nationality: "Argentina",
+    career: [
+        { team: "Belgrano", period: "2003-2007" },
+        { team: "Huracán", period: "2009-2010" },
+        { team: "Racing Club", period: "2012-2014" },
+        { team: "Belgrano", period: "2015-2016" }
+    ]
+},
+{
+    id: 30,
+    firstname: "Luciano",
+    lastname: "Lollo",
+    nationality: "Argentina",
+    career: [
+        { team: "Belgrano", period: "2007-2014" },
+        { team: "Racing Club", period: "2014-2016" },
+        { team: "River Plate", period: "2016-2019" },
+        { team: "Banfield", period: "2019-2022" }
+    ]
+},
+{
+    id: 31,
+    firstname: "Cristian",
+    lastname: "Lucchetti",
+    nationality: "Argentina",
+    career: [
+        { team: "Banfield", period: "2002-2010" },
+        { team: "Boca Juniors", period: "2010-2011" },
+        { team: "Atlético Tucumán", period: "2012-2022" }
+    ]
+},
+{
+    id: 32,
+    firstname: "José",
+    lastname: "Sand",
+    nationality: "Argentina",
+    career: [
+        { team: "Colón", period: "1999-2002" },
+        { team: "River Plate", period: "2004-2005" },
+        { team: "Lanús", period: "2007-2009" },
+        { team: "Lanús", period: "2016-2023" }
+    ]
+},
+{
+    id: 33,
+    firstname: "Luciano",
+    lastname: "Acuña",
+    nationality: "Argentina",
+    career: [
+        { team: "Olimpo", period: "2001-2005" },
+        { team: "Gimnasia LP", period: "2006-2008" },
+        { team: "Tigre", period: "2009-2011" }
+    ]
+},
+{
+    id: 34,
+    firstname: "Matías",
+    lastname: "Fritzler",
+    nationality: "Argentina",
+    career: [
+        { team: "Lanús", period: "2004-2013" },
+        { team: "Huracán", period: "2016-2017" },
+        { team: "Colón", period: "2017-2020" }
+    ]
+},
+{
+    id: 35,
+    firstname: "Daniel",
+    lastname: "Montenegro",
+    nationality: "Argentina",
+    career: [
+        { team: "Huracán", period: "1997-1999" },
+        { team: "Independiente", period: "2002-2009" },
+        { team: "Independiente", period: "2013-2015" },
+        { team: "Huracán", period: "2015-2018" }
+    ]
+},
+{
+    id: 36,
+    firstname: "Germán",
+    lastname: "Montoya",
+    nationality: "Argentina",
+    career: [
+        { team: "Belgrano", period: "2003-2007" },
+        { team: "Vélez Sarsfield", period: "2007-2013" },
+        { team: "Independiente", period: "2013-2015" },
+        { team: "Colón", period: "2016-2018" }
+    ]
+},
+{
+    id: 37,
+    firstname: "Raúl",
+    lastname: "Lozano",
+    nationality: "Argentina",
+    career: [
+        { team: "Quilmes", period: "2018-2020" },
+        { team: "Huracán", period: "2020-2022" },
+        { team: "Atlético Tucumán", period: "2022-2023" }
+    ]
+},
+{
+    id: 38,
+    firstname: "Luciano",
+    lastname: "Abecasis",
+    nationality: "Argentina",
+    career: [
+        { team: "River Plate", period: "2011-2013" },
+        { team: "Godoy Cruz", period: "2013-2016" },
+        { team: "Lanús", period: "2018-2021" },
+        { team: "Banfield", period: "2021-2022" }
+    ]
+},
+{
+    id: 39,
+    firstname: "Leandro",
+    lastname: "Grimi",
+    nationality: "Argentina",
+    career: [
+        { team: "Huracán", period: "2004-2006" },
+        { team: "Racing Club", period: "2010-2017" },
+        { team: "Newell's", period: "2017-2019" }
+    ]
+},
+{
+    id: 40,
+    firstname: "Gabriel",
+    lastname: "Hauche",
+    nationality: "Argentina",
+    career: [
+        { team: "Argentinos Juniors", period: "2004-2010" },
+        { team: "Racing Club", period: "2010-2014" },
+        { team: "Argentinos Juniors", period: "2015-2018" },
+        { team: "Racing Club", period: "2022-2023" }
+    ]
+}
+
+                ];
+            }
+
+            async startGame() {
+                try {
+                    this.showLoading();
+                    await new Promise(resolve => setTimeout(resolve, 1500)); // Simular carga
+                    
+                    const player = this.getRandomPlayer();
+                    if (player) {
+                        this.currentPlayer = player;
+                        this.displayPlayerCareer();
+                    } else {
+                        this.showError('No se pudo cargar un jugador. Intenta de nuevo.');
+                    }
+                } catch (error) {
+                    this.showError('Error al cargar el jugador: ' + error.message);
+                }
+            }
+
+            showLoading() {
+                this.gameContainer.innerHTML = `
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Cargando jugador argentino...</p>
+                    </div>
+                `;
+            }
+
+            getRandomPlayer() {
+                const randomIndex = Math.floor(Math.random() * this.playersDatabase.length);
+                const player = this.playersDatabase[randomIndex];
+                console.log(`Jugador seleccionado: ${player.firstname} ${player.lastname}`);
+                return player;
+            }
+
+            displayPlayerCareer() {
+                const career = this.currentPlayer.career;
+                const careerHtml = career.map(period => 
+                    `<div class="team-item">${period.team} (${period.period})</div>`
+                ).join('');
+
+                this.gameContainer.innerHTML = `
+                    <div class="game-area">
+                        <div class="player-photo">⚽</div>
+                        
+                        <div class="career-info">
+                            <h3 class="career-title">🏟️ Carrera del Jugador</h3>
+                            ${careerHtml}
+                        </div>
+                        
+                        <div class="input-section">
+                            <input 
+                                type="text" 
+                                id="playerGuess" 
+                                class="guess-input" 
+                                placeholder="Escribe el nombre y apellido del jugador..."
+                                autocomplete="off"
+                            >
+                            <div>
+                                <button class="btn btn-primary" onclick="game.checkGuess()">
+                                    ⚽ Verificar
+                                </button>
+                                <button class="btn btn-secondary" onclick="game.startGame()">
+                                    🔄 Nuevo Jugador
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div id="result"></div>
+                    </div>
+                `;
+
+                // Agregar event listener para Enter
+                document.getElementById('playerGuess').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.checkGuess();
+                    }
+                });
+
+                // Focus en el input
+                document.getElementById('playerGuess').focus();
+            }
+
+            checkGuess() {
+                const guess = document.getElementById('playerGuess').value.trim();
+                const resultDiv = document.getElementById('result');
+                
+                if (!guess) {
+                    resultDiv.innerHTML = '<div class="incorrect">Por favor, escribe un nombre.</div>';
+                    return;
+                }
+                
+                const playerFullName = `${this.currentPlayer.firstname} ${this.currentPlayer.lastname}`.toLowerCase();
+                const guessLower = guess.toLowerCase();
+                
+                // Verificar coincidencia exacta o parcial (más flexible)
+                const isCorrect = playerFullName === guessLower || 
+                                 playerFullName.includes(guessLower) || 
+                                 guessLower.includes(playerFullName) ||
+                                 this.checkPartialMatch(playerFullName, guessLower);
+                
+                if (isCorrect) {
+                    resultDiv.innerHTML = `
+                        <div class="correct">
+                            🎉 ¡Correcto! Era ${this.currentPlayer.firstname} ${this.currentPlayer.lastname}
+                            <br><small>¡Bien hecho! Conoces el fútbol argentino</small>
+                        </div>
+                    `;
+                    
+                    // Deshabilitar input y botón verificar
+                    document.getElementById('playerGuess').disabled = true;
+                    const verifyBtn = document.querySelector('.btn-primary');
+                    if (verifyBtn) verifyBtn.disabled = true;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="incorrect">
+                            ❌ Incorrecto. Intenta de nuevo.
+                            <br><small>Pista: Fíjate bien en los equipos y períodos</small>
+                        </div>
+                    `;
+                }
+            }
+
+            checkPartialMatch(fullName, guess) {
+                // Dividir nombres para comparar por partes
+                const fullNameParts = fullName.split(' ');
+                const guessParts = guess.split(' ');
+                
+                // Si coincide alguna parte significativa
+                for (const guessPart of guessParts) {
+                    if (guessPart.length > 3) { // Solo partes de más de 3 caracteres
+                        for (const namePart of fullNameParts) {
+                            if (namePart.includes(guessPart) || guessPart.includes(namePart)) {
+                                return true;
+                            }
+                        }
+                    }
+                }
+                
+                return false;
+            }
+
+            showError(message) {
+                this.gameContainer.innerHTML = `
+                    <div class="error">
+                        <h3>⚠️ Error</h3>
+                        <p>${message}</p>
+                        <button class="btn btn-primary" onclick="game.startGame()" style="margin-top: 15px;">
+                            🔄 Intentar de nuevo
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // Inicializar el juego
+        let game;
+        window.onload = () => {
+            game = new FutbolArgentinoGame();
+        };
+    </script>
+</body>
+</html>
