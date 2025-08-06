@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,7 +24,7 @@
         .container {
             background: white;
             border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
             padding: 40px;
             max-width: 600px;
             width: 90%;
@@ -38,7 +39,7 @@
             color: #2c3e50;
             font-size: 2.5em;
             margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         .subtitle {
@@ -50,6 +51,62 @@
         .flag {
             font-size: 3em;
             margin-bottom: 20px;
+        }
+
+        .level-selection {
+            margin: 30px 0;
+        }
+
+        .level-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 15px 0;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .level-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .level-card.intermediate {
+            border-left: 5px solid #f39c12;
+        }
+
+        .level-card.intermediate:hover {
+            border: 2px solid #f39c12;
+        }
+
+        .level-card.difficult {
+            border-left: 5px solid #e74c3c;
+        }
+
+        .level-card.difficult:hover {
+            border: 2px solid #e74c3c;
+        }
+
+        .level-title {
+            color: #2c3e50;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .level-description {
+            color: #7f8c8d;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .level-examples {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-style: italic;
+            color: #34495e;
         }
 
         .game-area {
@@ -76,7 +133,7 @@
             margin: 10px 0;
             padding: 15px;
             border-radius: 10px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
             border-left: 4px solid #e74c3c;
             font-size: 1.1em;
             color: #2c3e50;
@@ -132,6 +189,16 @@
             transform: translateY(-2px);
         }
 
+        .btn-back {
+            background: #e67e22;
+            color: white;
+        }
+
+        .btn-back:hover {
+            background: #d35400;
+            transform: translateY(-2px);
+        }
+
         .btn:disabled {
             background: #bdc3c7;
             cursor: not-allowed;
@@ -177,8 +244,13 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         .error {
@@ -210,8 +282,24 @@
             font-size: 3em;
             color: white;
         }
+
+        .current-level {
+            background: #ecf0f1;
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .level-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="header">
@@ -220,9 +308,23 @@
         </div>
 
         <div id="gameContainer">
-            <div class="loading" id="loadingScreen">
-                <div class="spinner"></div>
-                <p>Cargando jugador...</p>
+            <div class="level-selection">
+                <h3 style="color: #2c3e50; margin-bottom: 25px; font-size: 1.5em;">Elige tu nivel de dificultad</h3>
+
+                <div class="level-card intermediate" onclick="game.selectLevel('intermediate')">
+                    <div class="level-icon">⭐</div>
+                    <h4 class="level-title">Nivel Intermedio</h4>
+                    <p class="level-description">Jugadores reconocidos mundialmente</p>
+                </div>
+
+                <div class="level-card difficult" onclick="game.selectLevel('difficult')">
+                    <div class="level-icon">🔥</div>
+                    <h4 class="level-title">Nivel Difícil</h4>
+                    <p class="level-description">Jugadores del fútbol argentino menos conocidos</p>
+                    <div class="level-examples">
+                        Para verdaderos conocedores del fútbol local argentino
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -231,25 +333,228 @@
         class FutbolArgentinoGame {
             constructor() {
                 this.currentPlayer = null;
+                this.currentLevel = null;
                 this.gameContainer = document.getElementById('gameContainer');
-                this.playersDatabase = this.createPlayersDatabase();
-                this.startGame();
+                this.initializeDatabase();
             }
 
-            createPlayersDatabase() {
-                // Base de datos curada de jugadores argentinos con sus carreras reales
-                return [
+            initializeDatabase() {
+                // Jugadores nivel intermedio (reconocidos mundialmente)
+                this.intermediatePlayers = [
+                    {
+                        id: 1,
+                        firstname: "Lionel",
+                        lastname: "Messi",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "FC Barcelona", period: "2004‑2021" },
+                            { team: "Paris Saint‑Germain", period: "2021‑2023" },
+                            { team: "Inter Miami", period: "2023‑presente" }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        firstname: "Diego",
+                        lastname: "Maradona",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Argentinos Juniors", period: "1976‑1981" },
+                            { team: "Boca Juniors", period: "1981‑1982" },
+                            { team: "Barcelona", period: "1982‑1984" },
+                            { team: "Napoli", period: "1984‑1992" },
+                            { team: "Sevilla", period: "1992‑1993" },
+                            { team: "Newell's", period: "1993‑1994" },
+                            { team: "Boca Juniors", period: "1995‑1997" }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        firstname: "Ángel",
+                        lastname: "Di María",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Rosario Central", period: "2005‑2007" },
+                            { team: "Benfica", period: "2007‑2010" },
+                            { team: "Real Madrid", period: "2010‑2014" },
+                            { team: "Manchester United", period: "2014‑2015" },
+                            { team: "Paris Saint‑Germain", period: "2015‑2022" },
+                            { team: "Juventus", period: "2022‑2023" },
+                            { team: "Benfica", period: "2023‑2025" },
+                            { team: "Rosario Central", period: "2025‑presente" }
+                        ]
+                    },
+                    {
+                        id: 4,
+                        firstname: "Sergio",
+                        lastname: "Agüero",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Independiente", period: "2003‑2006" },
+                            { team: "Atlético Madrid", period: "2006‑2011" },
+                            { team: "Manchester City", period: "2011‑2021" },
+                            { team: "Barcelona", period: "2021" }
+                        ]
+                    },
+                    {
+                        id: 5,
+                        firstname: "Javier",
+                        lastname: "Mascherano",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "River Plate", period: "2003‑2005" },
+                            { team: "Corinthians", period: "2005‑2006" },
+                            { team: "West Ham United", period: "2006‑2007" },
+                            { team: "Liverpool", period: "2007‑2010" },
+                            { team: "Barcelona", period: "2010‑2018" },
+                            { team: "Hebei China Fortune", period: "2018‑2019" },
+                            { team: "Estudiantes de la Plata", period: "2019‑2020" }
+                        ]
+                    },
+                    {
+                        id: 6,
+                        firstname: "Paulo",
+                        lastname: "Dybala",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Instituto", period: "2011‑2012" },
+                            { team: "Palermo", period: "2012‑2015" },
+                            { team: "Juventus", period: "2015‑2022" },
+                            { team: "AS Roma", period: "2022‑presente" }
+                        ]
+                    },
+                    {
+                        id: 7,
+                        firstname: "Gonzalo",
+                        lastname: "Higuaín",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "River Plate", period: "2005‑2006" },
+                            { team: "Real Madrid", period: "2007‑2013" },
+                            { team: "Napoli", period: "2013‑2016" },
+                            { team: "Juventus", period: "2016‑2018" },
+                            { team: "AC Milan", period: "2018‑2019" },
+                            { team: "Chelsea", period: "2019" },
+                            { team: "Juventus", period: "2019‑2020" },
+                            { team: "Inter Miami", period: "2020‑2022" }
+                        ]
+                    },
+                    {
+                        id: 8,
+                        firstname: "Emiliano",
+                        lastname: "Martínez",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Independiente", period: "2008‑2010" },
+                            { team: "Arsenal", period: "2010‑2020" },
+                            { team: "Aston Villa", period: "2020‑presente" }
+                        ]
+                    },
+                    {
+                        id: 9,
+                        firstname: "Lautaro",
+                        lastname: "Martínez",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Racing Club", period: "2014‑2018" },
+                            { team: "Inter Milan", period: "2018‑presente" }
+                        ]
+                    },
+                    {
+                        id: 10,
+                        firstname: "Nicolás",
+                        lastname: "Otamendi",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Vélez Sarsfield", period: "2008‑2010" },
+                            { team: "FC Porto", period: "2010‑2014" },
+                            { team: "Valencia", period: "2014‑2015" },
+                            { team: "Manchester City", period: "2015‑2020" },
+                            { team: "Benfica", period: "2020‑presente" }
+                        ]
+                    },
+                    {
+                        id: 11,
+                        firstname: "Julián",
+                        lastname: "Álvarez",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "River Plate", period: "2018‑2022" },
+                            { team: "Manchester City", period: "2022‑2024" },
+                            { team: "Atlético Madrid", period: "2024‑presente" }
+                        ]
+                    },
+                    {
+                        id: 12,
+                        firstname: "Rodrigo",
+                        lastname: "De Paul",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Racing Club", period: "2012‑2016" },
+                            { team: "Valencia", period: "2016‑2018" },
+                            { team: "Udinese", period: "2018‑2021" },
+                            { team: "Atlético Madrid", period: "2021‑2025" },
+                            { team: "Inter Miami", period: "2025‑presente" }
+                        ]
+                    },
+                    {
+                        id: 13,
+                        firstname: "Leandro",
+                        lastname: "Paredes",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Boca Juniors", period: "2010‑2014" },
+                            { team: "Chievo", period: "2014‑2015" },
+                            { team: "Empoli", period: "2015‑2017" },
+                            { team: "Zenit", period: "2017‑2019" },
+                            { team: "Paris Saint‑Germain", period: "2019‑2023" },
+                            { team: "Juventus", period: "2023‑2024" },
+                            { team: "Roma", period: "2024‑2025" },
+                            { team: "Boca Juniors", period: "2025‑presente" }
+                        ]
+                    },
+                    {
+                        id: 14,
+                        firstname: "Enzo",
+                        lastname: "Fernández",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "River Plate", period: "2019‑2022" }, ,
+                            { team: "Defensa y Justicia", period: "2020‑2021" },
+                            { team: "Benfica", period: "2022‑2023" },
+                            { team: "Chelsea", period: "2023‑presente" }
+                        ]
+                    },
+                    {
+                        id: 15,
+                        firstname: "Lisandro",
+                        lastname: "Martínez",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Newell's", period: "2017‑2018" },
+                            { team: "Defensa y Justicia", period: "2018‑2019" },
+                            { team: "Ajax", period: "2019‑2022" },
+                            { team: "Manchester United", period: "2022‑presente" }
+                        ]
+                    }
+                ];
+
+                // Jugadores nivel difícil (los que ya tenías)
+                this.difficultPlayers = [
                     {
                         id: 1,
                         firstname: "Néstor",
                         lastname: "Ortigoza",
                         nationality: "Argentina",
                         career: [
-                            { team: "Estudiantes", period: "2001-2004" },
-                            { team: "Arsenal", period: "2005-2006" },
-                            { team: "San Lorenzo", period: "2007-2012" },
-                            { team: "Paraguayan Club", period: "2013-2015" },
-                            { team: "San Lorenzo", period: "2016-2018" }
+                            { team: "Argentinos Juniors", period: "2004‑2005" },
+                            { team: "Nueva Chicago (préstamo)", period: "2005" },
+                            { team: "Argentinos Juniors", period: "2006‑2010" },
+                            { team: "San Lorenzo", period: "2011‑2017" },
+                            { team: "Emirates Club (préstamo)", period: "2012‑2013" },
+                            { team: "Olimpia", period: "2017" },
+                            { team: "Rosario Central", period: "2018‑2019" },
+                            { team: "Estudiantes de Río Cuarto", period: "2020‑2021" },
+                            { team: "San Lorenzo de Almagro", period: "2021‑2022 (retiro)" }
                         ]
                     },
                     {
@@ -258,10 +563,10 @@
                         lastname: "Romagnoli",
                         nationality: "Argentina",
                         career: [
-                            { team: "Estudiantes", period: "2003-2007" },
-                            { team: "San Lorenzo", period: "2008-2015" },
-                            { team: "Independiente", period: "2016-2018" },
-                            { team: "Defensa y Justicia", period: "2019-2020" }
+                            { team: "San Lorenzo", period: "1998‑2004" },
+                            { team: "Tiburones Rojos de Veracruz", period: "2005‑2006" },
+                            { team: "Sporting Lisboa", period: "2006‑2009" },
+                            { team: "San Lorenzo", period: "2009‑2018" }
                         ]
                     },
                     {
@@ -270,11 +575,15 @@
                         lastname: "Piatti",
                         nationality: "Argentina",
                         career: [
-                            { team: "Estudiantes", period: "2005-2008" },
-                            { team: "Almería", period: "2009-2011" },
-                            { team: "San Lorenzo", period: "2012-2014" },
-                            { team: "Montreal Impact", period: "2014-2019" },
-                            { team: "San Lorenzo", period: "2020-2021" }
+                            { team: "Chacarita Juniors", period: "2004‑2005" },
+                            { team: "Saint‑Étienne", period: "2006" },
+                            { team: "Gimnasia LP", period: "2007‑2009" },
+                            { team: "Independiente", period: "2009‑2010" },
+                            { team: "Lecce", period: "2010‑2012" },
+                            { team: "San Lorenzo", period: "2012‑2014" },
+                            { team: "Montreal Impact (MLS)", period: "2014‑2019" },
+                            { team: "San Lorenzo", period: "2020" },
+                            { team: "Racing Club", period: "2021" }
                         ]
                     },
                     {
@@ -283,10 +592,17 @@
                         lastname: "Rodríguez",
                         nationality: "Argentina",
                         career: [
-                            { team: "Estudiantes", period: "1998-2001" },
-                            { team: "Boca Juniors", period: "2001-2013" },
-                            { team: "Tigre", period: "2014-2015" },
-                            { team: "Defensa y Justicia", period: "2016-2017" }
+                            { team: "Boca Juniors", period: "2000‑2004" },
+                            { team: "Spartak de Moscú", period: "2004‑2007" },
+                            { team: "Boca Juniors (préstamo)", period: "2007" },
+                            { team: "Espanyol", period: "2007‑2009" },
+                            { team: "Estudiantes de La Plata", period: "2009‑2010" },
+                            { team: "Boca Juniors", period: "2010‑2013" },
+                            { team: "São Paulo", period: "2013‑2015" },
+                            { team: "Colón", period: "2015‑2017" },
+                            { team: "Barracas Central", period: "2017‑2019" },
+                            { team: "Ciclon de Tárija (Bolivia)", period: "2019‑2020" },
+                            { team: "Deportivo Merlo", period: "2020‑2021 (retiro)" }
                         ]
                     },
                     {
@@ -295,11 +611,15 @@
                         lastname: "Buonanotte",
                         nationality: "Argentina",
                         career: [
-                            { team: "River Plate", period: "2005-2008" },
-                            { team: "Málaga", period: "2008-2011" },
-                            { team: "Brighton", period: "2011-2014" },
-                            { team: "Gimnasia", period: "2015-2017" },
-                            { team: "Rosario Central", period: "2018-2020" }
+                            { team: "River Plate", period: "2006‑2011" },
+                            { team: "Málaga CF", period: "2011‑2013" },
+                            { team: "Granada CF (préstamo)", period: "2013" },
+                            { team: "Pachuca", period: "2013‑2014" },
+                            { team: "Quilmes (préstamo)", period: "2014" },
+                            { team: "AEK Atenas", period: "2015‑2016" },
+                            { team: "Universidad Católica", period: "2016‑2022" },
+                            { team: "Sporting Cristal", period: "2022" },
+                            { team: "Unión La Calera", period: "2023‑presente" }
                         ]
                     },
                     {
@@ -308,11 +628,14 @@
                         lastname: "Pérez",
                         nationality: "Argentina",
                         career: [
-                            { team: "Estudiantes", period: "2006-2009" },
-                            { team: "Getafe", period: "2009-2012" },
-                            { team: "Newell's", period: "2012-2015" },
-                            { team: "Boca Juniors", period: "2015-2019" },
-                            { team: "Independiente", period: "2020-2021" }
+                            { team: "Newell's Old Boys", period: "2006‑2008" },
+                            { team: "Emelec", period: "2008 (préstamo)" },
+                            { team: "Unión de Santa Fe", period: "2009‑2010" },
+                            { team: "Málaga CF", period: "2010‑2011" },
+                            { team: "Newell's Old Boys", period: "2011‑2014" },
+                            { team: "Boca Juniors", period: "2015‑2019" },
+                            { team: "Independiente", period: "2019‑2022" },
+                            { team: "Newell's Old Boys", period: "2022‑2023 (retiro)" }
                         ]
                     },
                     {
@@ -321,11 +644,13 @@
                         lastname: "Rodríguez",
                         nationality: "Argentina",
                         career: [
-                            { team: "Newell's", period: "2000-2005" },
-                            { team: "Espanyol", period: "2005-2007" },
-                            { team: "Atlético Madrid", period: "2007-2010" },
-                            { team: "Liverpool", period: "2010-2012" },
-                            { team: "Newell's", period: "2012-2019" }
+                            { team: "Newell's Old Boys", period: "1999‑2002" },
+                            { team: "Espanyol", period: "2002‑2005" },
+                            { team: "Atlético Madrid", period: "2005‑2010" },
+                            { team: "Liverpool", period: "2010‑2012" },
+                            { team: "Newell's Old Boys", period: "2012‑2017" },
+                            { team: "Peñarol", period: "2017‑2018" },
+                            { team: "Newell's Old Boys", period: "2019‑2021 (retiro)" }
                         ]
                     },
                     {
@@ -334,407 +659,608 @@
                         lastname: "Insúa",
                         nationality: "Argentina",
                         career: [
-                            { team: "San Lorenzo", period: "1982-1988" },
-                            { team: "River Plate", period: "1988-1991" },
-                            { team: "Sevilla", period: "1991-1994" },
-                            { team: "San Lorenzo", period: "1994-1997" },
-                            { team: "Estudiantes", period: "1997-1999" }
+                            { team: "San Lorenzo", period: "1978‑1985" },
+                            { team: "UD Las Palmas", period: "1985‑1986" },
+                            { team: "Estudiantes de La Plata", period: "1986‑1988" },
+                            { team: "San Lorenzo", period: "1988‑1989" },
+                            { team: "Barcelona SC (Ecuador)", period: "1990‑1994 (retiro)" }
                         ]
-                    },
+                    }
+                    ,
                     {
                         id: 9,
                         firstname: "Nicolás",
                         lastname: "Blandi",
                         nationality: "Argentina",
                         career: [
-                            { team: "Racing", period: "2008-2011" },
-                            { team: "Estudiantes", period: "2011-2013" },
-                            { team: "San Lorenzo", period: "2013-2017" },
-                            { team: "Colo-Colo", period: "2017-2019" },
-                            { team: "Racing", period: "2019-2021" }
+                            { team: "Boca Juniors", period: "2010‑2013" },
+                            { team: "Argentinos Juniors (préstamo)", period: "2010" },
+                            { team: "San Lorenzo", period: "2014‑2020" },
+                            { team: "Colo‑Colo", period: "2020‑2021" },
+                            { team: "Unión de Santa Fe", period: "2021" },
+                            { team: "San Lorenzo", period: "2022‑2023 (retiro)" }
                         ]
-                    },
+                    }
+                    ,
                     {
                         id: 10,
                         firstname: "Sebastián",
                         lastname: "Verón",
                         nationality: "Argentina",
                         career: [
-                            { team: "Estudiantes", period: "1993-1996" },
-                            { team: "Boca Juniors", period: "1996-1998" },
-                            { team: "Sampdoria", period: "1998-1999" },
-                            { team: "Lazio", period: "1999-2001" },
-                            { team: "Manchester United", period: "2001-2003" },
-                            { team: "Chelsea", period: "2003-2006" },
-                            { team: "Estudiantes", period: "2006-2014" }
+                            { team: "Estudiantes de La Plata", period: "1994‑1996" },
+                            { team: "Boca Juniors", period: "1996" },
+                            { team: "Sampdoria", period: "1996‑1998" },
+                            { team: "Parma", period: "1998‑1999" },
+                            { team: "Lazio", period: "1999‑2001" },
+                            { team: "Manchester United", period: "2001‑2003" },
+                            { team: "Chelsea", period: "2003‑2004" },
+                            { team: "Inter de Milán (préstamo)", period: "2004‑2006" },
+                            { team: "Estudiantes de La Plata", period: "2006‑2012" },
+                            { team: "Estudiantes de La Plata (retorno)", period: "2017 (retiro)" }
                         ]
-                    },
+                    }
+                    ,
                     {
                         id: 11,
                         firstname: "Gastón",
                         lastname: "Fernández",
                         nationality: "Argentina",
                         career: [
-                            { team: "Estudiantes", period: "2004-2007" },
-                            { team: "Racing", period: "2007-2009" },
-                            { team: "Estudiantes", period: "2009-2012" },
-                            { team: "Estudiantes", period: "2013-2016" },
-                            { team: "Colón", period: "2017-2018" }
+                            { team: "River Plate", period: "2002‑2004" },
+                            { team: "Racing Club", period: "2004 (préstamo)" },
+                            { team: "Tigres UANL", period: "2005‑2006" },
+                            { team: "River Plate (retorno)", period: "2006" },
+                            { team: "San Lorenzo", period: "2007‑2008" },
+                            { team: "Estudiantes de La Plata", period: "2008‑2009" },
+                            { team: "Tigres UANL (retorno)", period: "2010" },
+                            { team: "Universidad de Chile", period: "2011" },
+                            { team: "Estudiantes de La Plata", period: "2012‑2020 (retiro)" }
                         ]
-                    },
+                    }
+                    ,
                     {
                         id: 12,
                         firstname: "Pablo",
                         lastname: "Lugüercio",
                         nationality: "Argentina",
                         career: [
-                            { team: "Estudiantes", period: "2000-2003" },
-                            { team: "San Lorenzo", period: "2003-2006" },
-                            { team: "Racing", period: "2006-2008" },
-                            { team: "Huracán", period: "2009-2011" },
-                            { team: "Tigre", period: "2012-2013" }
+                            { team: "Estudiantes de La Plata", period: "2001‑2011" },
+                            { team: "Defensa y Justicia (préstamo)", period: "2002‑2003" },
+                            { team: "Universidad de San Martín (préstamo)", period: "2004-2005" },
+                            { team: "Estudiantes de La Plata", period: "2005‑2008" },
+                            { team: "Racing Club", period: "2008‑2011" },
+                            { team: "Barcelona SC (Ecuador)", period: "2012‑2013" },
+                            { team: "Olimpo", period: "2013‑2014" },
+                            { team: "Aldosivi", period: "2014‑2017" },
+                            { team: "Estudiantes de La Plata", period: "2017‑2019" }
                         ]
-                    },
+                    }
+                    ,
                     {
                         id: 13,
                         firstname: "Hernán",
                         lastname: "Barcos",
                         nationality: "Argentina",
                         career: [
-                            { team: "Estudiantes", period: "2003-2006" },
-                            { team: "Colo-Colo", period: "2006-2009" },
-                            { team: "Estudiantes", period: "2009-2011" },
-                            { team: "Grêmio", period: "2012-2014" },
-                            { team: "Palmeiras", period: "2015-2017" },
-                            { team: "Alianza Lima", period: "2018-2023" }
+                            { team: "Racing Club", period: "2004‑2005" },
+                            { team: "Guaraní (Paraguay, préstamo)", period: "2005" },
+                            { team: "Olmedo (Ecuador, préstamo)", period: "2006" },
+                            { team: "Estrella Roja (Serbia, préstamo)", period: "2006‑2007" },
+                            { team: "Huracán (préstamo)", period: "2007" },
+                            { team: "Shanghai Shenhua", period: "2009" },
+                            { team: "LDU Quito", period: "2010‑2011" },
+                            { team: "Palmeiras", period: "2012‑2013" },
+                            { team: "Grêmio", period: "2014" },
+                            { team: "Tianjin Teda", period: "2015‑2016" },
+                            { team: "Sporting CP", period: "2016" },
+                            { team: "LDU Quito (retorno)", period: "2017-2018" },
+                            { team: "Cruzeiro", period: "2018" },
+                            { team: "Atlético Nacional", period: "2019" },
+                            { team: "Bashundhara Kings", period: "2020" },
+                            { team: "Alianza Lima", period: "2021‑2025" }
                         ]
-                    },
+                    }
+                    ,
                     {
                         id: 14,
                         firstname: "Walter",
                         lastname: "Erviti",
                         nationality: "Argentina",
                         career: [
-                            { team: "Banfield", period: "2001-2004" },
-                            { team: "Estudiantes", period: "2004-2007" },
-                            { team: "Olympiacos", period: "2007-2009" },
-                            { team: "Banfield", period: "2009-2013" },
-                            { team: "Rosario Central", period: "2014-2016" }
+                            { team: "San Lorenzo", period: "1998‑2002" },
+                            { team: "Monterrey", period: "2002‑2008" },
+                            { team: "Banfield", period: "2008‑2010" },
+                            { team: "Boca Juniors", period: "2011‑2013" },
+                            { team: "Atlante FC (Mexico)", period: "2013‑2014" },
+                            { team: "Banfield (retorno)", period: "2014‑2016" },
+                            { team: "Independiente", period: "2017" },
+                            { team: "Alvarado", period: "2018 (retiro)" }
                         ]
-                    },
+                    }
+                    ,
                     {
                         id: 15,
-                        firstname: "Franco",
-                        lastname: "Díaz",
+                        firstname: "Matías",
+                        lastname: "Defederico",
                         nationality: "Argentina",
                         career: [
-                            { team: "River Plate", period: "2008-2011" },
-                            { team: "San Lorenzo", period: "2011-2014" },
-                            { team: "Estudiantes", period: "2014-2017" },
-                            { team: "Huracán", period: "2017-2019" },
-                            { team: "Tigre", period: "2020-2021" }
+                            { team: "Huracán", period: "2007‑2009" },
+                            { team: "Corinthians", period: "2009‑2010" },
+                            { team: "Independiente (préstamo)", period: "2011‑2012" },
+                            { team: "Huracán (retorno)", period: "2013‑2014" },
+                            { team: "Al Dhafra (Emiratos Árabes)", period: "2014" },
+                            { team: "Nueva Chicago", period: "2015" },
+                            { team: "Eskişehirspor (Turquía)", period: "2015" },
+                            { team: "Millonarios", period: "2016" },
+                            { team: "Mumbai City (India)", period: "2016" },
+                            { team: "Universidad Católica del Ecuador", period: "2017" },
+                            { team: "Al-Kawkab FC", period: "2018" },
+                            { team: "Apollon Smyrnis (Grecia)", period: "2018-2019" }
+                        ]
+                    }
+                    ,
+                    {
+                        id: 16,
+                        firstname: "Cristian",
+                        lastname: "Campestrini",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Rosario Central", period: "1999-2002" },
+                            { team: "Argentino de Rosario", period: "2002‑2003" },
+                            { team: "Ferro Carril Oeste", period: "2003‑2004" },
+                            { team: "Tigre", period: "2004-2006" },
+                            { team: "Almirante Brown", period: "2006‑2008" },
+                            { team: "Arsenal de Sarandí", period: "2008‑2014" },
+                            { team: "Olimpia (Paraguay)", period: "2015" },
+                            { team: "Puebla FC (México)", period: "2015‑2017" },
+                            { team: "Chacarita Juniors", period: "2017‑2018" },
+                            { team: "Dorados de Sinaloa", period: "2018" },
+                            { team: "Celaya FC (México)", period: "2019" },
+                            { team: "Cancún FC (México)", period: "2020" },
+                            { team: "Barnechea (Chile)", period: "2021‑2022" },
+                            { team: "Deportes Limache", period: "2023" },
+                            { team: "Barnechea", period: "2024" },
+                            { team: "Universidad de Concepción", period: "2025-presente" }
+                        ]
+                    }
+                    ,
+                    {
+                        id: 17,
+                        firstname: "Sebastián",
+                        lastname: "Battaglia",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Boca Juniors", period: "1998‑2003" },
+                            { team: "Villarreal CF", period: "2003‑2005" },
+                            { team: "Boca Juniors", period: "2005‑2013 (retiro)" }
                         ]
                     },
                     {
-    id: 16,
-    firstname: "Cristian",
-    lastname: "Campestrini",
-    nationality: "Argentina",
-    career: [
-        { team: "Rosario Central", period: "2001-2003" },
-        { team: "Argentinos Juniors", period: "2004-2005" },
-        { team: "Arsenal de Sarandí", period: "2008-2014" },
-        { team: "Olimpo", period: "2015-2016" }
-    ]
-},
-{
-    id: 17,
-    firstname: "Sebastián",
-    lastname: "Battaglia",
-    nationality: "Argentina",
-    career: [
-        { team: "Boca Juniors", period: "1998-2003" },
-        { team: "Villarreal", period: "2003-2005" },
-        { team: "Boca Juniors", period: "2005-2013" }
-    ]
-},
-{
-    id: 18,
-    firstname: "Jonathan",
-    lastname: "Bottinelli",
-    nationality: "Argentina",
-    career: [
-        { team: "San Lorenzo", period: "2002-2012" },
-        { team: "River Plate", period: "2012-2014" },
-        { team: "Arsenal de Sarandí", period: "2014-2016" },
-        { team: "Unión de Santa Fe", period: "2016-2018" }
-    ]
-},
-{
-    id: 19,
-    firstname: "Lucas",
-    lastname: "Licht",
-    nationality: "Argentina",
-    career: [
-        { team: "Gimnasia LP", period: "2001-2006" },
-        { team: "Racing Club", period: "2009-2012" },
-        { team: "Gimnasia LP", period: "2012-2021" }
-    ]
-},
-{
-    id: 20,
-    firstname: "Matías",
-    lastname: "Caruzzo",
-    nationality: "Argentina",
-    career: [
-        { team: "Argentinos Juniors", period: "2006-2010" },
-        { team: "Boca Juniors", period: "2010-2013" },
-        { team: "San Lorenzo", period: "2015-2018" },
-        { team: "Rosario Central", period: "2018-2021" }
-    ]
-},
-{
-    id: 21,
-    firstname: "Federico",
-    lastname: "Domínguez",
-    nationality: "Argentina",
-    career: [
-        { team: "Vélez Sarsfield", period: "1993-2002" },
-        { team: "River Plate", period: "2002-2003" },
-        { team: "Gimnasia LP", period: "2006-2008" },
-        { team: "Argentinos Juniors", period: "2008-2010" }
-    ]
-},
-{
-    id: 22,
-    firstname: "Ariel",
-    lastname: "Rojas",
-    nationality: "Argentina",
-    career: [
-        { team: "Godoy Cruz", period: "2008-2012" },
-        { team: "River Plate", period: "2012-2015" },
-        { team: "San Lorenzo", period: "2018-2019" },
-        { team: "Central Córdoba", period: "2019-2020" }
-    ]
-},
-{
-    id: 23,
-    firstname: "Facundo",
-    lastname: "Quignon",
-    nationality: "Argentina",
-    career: [
-        { team: "San Lorenzo", period: "2014-2017" },
-        { team: "Newell's", period: "2017-2018" },
-        { team: "Lanús", period: "2018-2021" }
-    ]
-},
-{
-    id: 24,
-    firstname: "Gonzalo",
-    lastname: "Bergessio",
-    nationality: "Argentina",
-    career: [
-        { team: "Instituto", period: "2003-2005" },
-        { team: "San Lorenzo", period: "2007-2009" },
-        { team: "Vélez Sarsfield", period: "2014-2015" },
-        { team: "Platense", period: "2021-2022" }
-    ]
-},
-{
-    id: 25,
-    firstname: "Nicolás",
-    lastname: "Navarro",
-    nationality: "Argentina",
-    career: [
-        { team: "Argentinos Juniors", period: "2004-2007" },
-        { team: "River Plate", period: "2009-2010" },
-        { team: "San Lorenzo", period: "2015-2018" },
-        { team: "Tigre", period: "2020-2021" }
-    ]
-},
-{
-    id: 26,
-    firstname: "Diego",
-    lastname: "Braghieri",
-    nationality: "Argentina",
-    career: [
-        { team: "Rosario Central", period: "2007-2012" },
-        { team: "Arsenal", period: "2013-2015" },
-        { team: "Lanús", period: "2016-2017" },
-        { team: "San Lorenzo", period: "2021-2022" }
-    ]
-},
-{
-    id: 27,
-    firstname: "Iván",
-    lastname: "Pillud",
-    nationality: "Argentina",
-    career: [
-        { team: "Tiro Federal", period: "2007-2008" },
-        { team: "Newell's", period: "2008-2009" },
-        { team: "Racing Club", period: "2010-2023" }
-    ]
-},
-{
-    id: 28,
-    firstname: "Mauricio",
-    lastname: "Caranta",
-    nationality: "Argentina",
-    career: [
-        { team: "Instituto", period: "1999-2005" },
-        { team: "Boca Juniors", period: "2007-2008" },
-        { team: "Rosario Central", period: "2012-2016" },
-        { team: "Talleres", period: "2016-2020" }
-    ]
-},
-{
-    id: 29,
-    firstname: "Mario",
-    lastname: "Bolatti",
-    nationality: "Argentina",
-    career: [
-        { team: "Belgrano", period: "2003-2007" },
-        { team: "Huracán", period: "2009-2010" },
-        { team: "Racing Club", period: "2012-2014" },
-        { team: "Belgrano", period: "2015-2016" }
-    ]
-},
-{
-    id: 30,
-    firstname: "Luciano",
-    lastname: "Lollo",
-    nationality: "Argentina",
-    career: [
-        { team: "Belgrano", period: "2007-2014" },
-        { team: "Racing Club", period: "2014-2016" },
-        { team: "River Plate", period: "2016-2019" },
-        { team: "Banfield", period: "2019-2022" }
-    ]
-},
-{
-    id: 31,
-    firstname: "Cristian",
-    lastname: "Lucchetti",
-    nationality: "Argentina",
-    career: [
-        { team: "Banfield", period: "2002-2010" },
-        { team: "Boca Juniors", period: "2010-2011" },
-        { team: "Atlético Tucumán", period: "2012-2022" }
-    ]
-},
-{
-    id: 32,
-    firstname: "José",
-    lastname: "Sand",
-    nationality: "Argentina",
-    career: [
-        { team: "Colón", period: "1999-2002" },
-        { team: "River Plate", period: "2004-2005" },
-        { team: "Lanús", period: "2007-2009" },
-        { team: "Lanús", period: "2016-2023" }
-    ]
-},
-{
-    id: 33,
-    firstname: "Luciano",
-    lastname: "Acuña",
-    nationality: "Argentina",
-    career: [
-        { team: "Olimpo", period: "2001-2005" },
-        { team: "Gimnasia LP", period: "2006-2008" },
-        { team: "Tigre", period: "2009-2011" }
-    ]
-},
-{
-    id: 34,
-    firstname: "Matías",
-    lastname: "Fritzler",
-    nationality: "Argentina",
-    career: [
-        { team: "Lanús", period: "2004-2013" },
-        { team: "Huracán", period: "2016-2017" },
-        { team: "Colón", period: "2017-2020" }
-    ]
-},
-{
-    id: 35,
-    firstname: "Daniel",
-    lastname: "Montenegro",
-    nationality: "Argentina",
-    career: [
-        { team: "Huracán", period: "1997-1999" },
-        { team: "Independiente", period: "2002-2009" },
-        { team: "Independiente", period: "2013-2015" },
-        { team: "Huracán", period: "2015-2018" }
-    ]
-},
-{
-    id: 36,
-    firstname: "Germán",
-    lastname: "Montoya",
-    nationality: "Argentina",
-    career: [
-        { team: "Belgrano", period: "2003-2007" },
-        { team: "Vélez Sarsfield", period: "2007-2013" },
-        { team: "Independiente", period: "2013-2015" },
-        { team: "Colón", period: "2016-2018" }
-    ]
-},
-{
-    id: 37,
-    firstname: "Raúl",
-    lastname: "Lozano",
-    nationality: "Argentina",
-    career: [
-        { team: "Quilmes", period: "2018-2020" },
-        { team: "Huracán", period: "2020-2022" },
-        { team: "Atlético Tucumán", period: "2022-2023" }
-    ]
-},
-{
-    id: 38,
-    firstname: "Luciano",
-    lastname: "Abecasis",
-    nationality: "Argentina",
-    career: [
-        { team: "River Plate", period: "2011-2013" },
-        { team: "Godoy Cruz", period: "2013-2016" },
-        { team: "Lanús", period: "2018-2021" },
-        { team: "Banfield", period: "2021-2022" }
-    ]
-},
-{
-    id: 39,
-    firstname: "Leandro",
-    lastname: "Grimi",
-    nationality: "Argentina",
-    career: [
-        { team: "Huracán", period: "2004-2006" },
-        { team: "Racing Club", period: "2010-2017" },
-        { team: "Newell's", period: "2017-2019" }
-    ]
-},
-{
-    id: 40,
-    firstname: "Gabriel",
-    lastname: "Hauche",
-    nationality: "Argentina",
-    career: [
-        { team: "Argentinos Juniors", period: "2004-2010" },
-        { team: "Racing Club", period: "2010-2014" },
-        { team: "Argentinos Juniors", period: "2015-2018" },
-        { team: "Racing Club", period: "2022-2023" }
-    ]
-}
+                        id: 18,
+                        firstname: "Jonathan",
+                        lastname: "Bottinelli",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "San Lorenzo", period: "2002‑2008" },
+                            { team: "Sampdoria", period: "2008" },
+                            { team: "San Lorenzo (retorno)", period: "2009‑2012" },
+                            { team: "River Plate", period: "2012‑2014" },
+                            { team: "Universidad Católica (Chile)", period: "2014 (préstamo)" },
+                            { team: "León (México)", period: "2014‑2015" },
+                            { team: "Arsenal de Sarandí", period: "2015‑2016" },
+                            { team: "Unión de Santa Fe", period: "2016‑2019" },
+                            { team: "Rosario Central", period: "2019‑2020" },
+                            { team: "Arsenal de Sarandí (retorno)", period: "2020‑2021" },
+                            { team: "San Martín de San Juan", period: "2022 (retiro)" }
+                        ]
+                    }
+                    ,
+                    {
+                        id: 19,
+                        firstname: "Lucas",
+                        lastname: "Licht",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Gimnasia y Esgrima LP", period: "2001‑2006" },
+                            { team: "Getafe CF (España)", period: "2006‑2009" },
+                            { team: "Racing Club", period: "2009‑2012" },
+                            { team: "Gimnasia y Esgrima LP (retorno)", period: "2012‑2021" },
+                            { team: "Villa San Carlos", period: "2022‑2023 (retiro)" }
+                        ]
+                    }
+                    ,
+                    {
+                        id: 20,
+                        firstname: "Matías",
+                        lastname: "Caruzzo",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Argentinos Juniors", period: "2006‑2010" },
+                            { team: "Boca Juniors", period: "2010‑2013" },
+                            { team: "Universidad de Chile", period: "2014" },
+                            { team: "San Lorenzo", period: "2015‑2018" },
+                            { team: "Rosario Central", period: "2018‑2020" },
+                            { team: "Argentinos Juniors (retorno)", period: "2020‑2021 (retiro)" }
+                        ]
+                    }
+                    ,
+                    {
+                        id: 21,
+                        firstname: "Federico",
+                        lastname: "Domínguez",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Vélez Sarsfield", period: "1993‑1999" },
+                            { team: "Espanyol", period: "1999" },
+                            { team: "Velez Sarfield", period: "2000‑2002" },
+                            { team: "Independiente", period: "2002‑2003" },
+                            { team: "CD Leganés", period: "2003" },
+                            { team: "Santos Laguna (México)", period: "2004" },
+                            { team: "River Plate", period: "2005‑2007" },
+                            { team: "Gimnasia y Esgrima LP", period: "2007‑2008" },
+                            { team: "Nacional", period: "2009" },
+                            { team: "Argentinos Juniors", period: "2009‑2010" },
+                            { team: "Olimpo", period: "2011" },
+                            { team: "Montevideo Wanderers (Uruguay)", period: "2011" },
+                            { team: "Deportivo Maldonado", period: "2012" },
+                            { team: "Atenas de San Carlos", period: "2013" }
+                        ]
+                    }
+                    ,
+                    {
+                        id: 22,
+                        firstname: "Ariel",
+                        lastname: "Rojas",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Vélez Sársfield", period: "2007" },
+                            { team: "Godoy Cruz", period: "2008‑2012" },
+                            { team: "River Plate", period: "2012‑2015" },
+                            { team: "Cruz Azul", period: "2015‑2017" },
+                            { team: "River Plate", period: "2017‑2018" },
+                            { team: "San Lorenzo", period: "2018‑2019" },
+                            { team: "Atlético Tucumán", period: "2019‑2020" },
+                            { team: "Central Córdoba (SdE)", period: "2020‑2021" },
+                            { team: "Belgrano", period: "2021‑2024 (retiro)" }
+                        ]
+                    },
+                    {
+                        id: 23,
+                        firstname: "Facundo",
+                        lastname: "Quignon",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "River Plate", period: "2012‑2013" },
+                            { team: "San Lorenzo", period: "2013‑2018" },
+                            { team: "Newell's Old Boys", period: "2016‑2017 (préstamo)" },
+                            { team: "Lanús", period: "2018‑2021" },
+                            { team: "FC Dallas", period: "2021‑2023" },
+                            { team: "Belgrano", period: "2024‑ (activo)" }
+                        ]
+                    },
+                    {
+                        id: 24,
+                        firstname: "Gonzalo",
+                        lastname: "Bergessio",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Platense", period: "2001‑2005" },
+                            { team: "Instituto", period: "2005‑2006" },
+                            { team: "Racing Club", period: "2006‑2007" },
+                            { team: "Benfica", period: "2007" },
+                            { team: "San Lorenzo", period: "2008‑2009" },
+                            { team: "Saint‑Étienne", period: "2009‑2011" },
+                            { team: "Catania", period: "2011‑2014" },
+                            { team: "Sampdoria", period: "2014‑2015" },
+                            { team: "Atlas de Guadalajara", period: "2015‑2016" },
+                            { team: "San Lorenzo", period: "2016‑2017" },
+                            { team: "Vélez Sarsfield", period: "2017‑2018" },
+                            { team: "Nacional (Uruguay)", period: "2018‑2021" },
+                            { team: "Platense", period: "2022" },
+                            { team: "Tristán Suárez", period: "2023 (retiro)" }
+                        ]
+                    },
+                    {
+                        id: 25,
+                        firstname: "Nicolás",
+                        lastname: "Navarro",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Argentinos Juniors", period: "2004‑2007" },
+                            { team: "Napoli", period: "2008‑2010" },
+                            { team: "River Plate (préstamo)", period: "2009‑2010" },
+                            { team: "Argentinos Juniors", period: "2010‑2011" },
+                            { team: "Kayserispor", period: "2011‑2013" },
+                            { team: "Tigre", period: "2013‑2015" },
+                            { team: "Gimnasia y Esgrima La Plata", period: "2015‑2016" },
+                            { team: "San Lorenzo", period: "2016‑2020" },
+                            { team: "Querétaro (préstamo)", period: "2019" },
+                            { team: "Arsenal de Sarandí", period: "2021 (retiro)" }
+                        ]
+                    },
+                    {
+                        id: 26,
+                        firstname: "Diego",
+                        lastname: "Braghieri",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Rosario Central", period: "2007‑2012" },
+                            { team: "Lanús (préstamo)", period: "2011‑2012" },
+                            { team: "Arsenal de Sarandí", period: "2012‑2014" },
+                            { team: "Lanús", period: "2014‑2017" },
+                            { team: "Atlético Nacional", period: "2018" },
+                            { team: "Tijuana (préstamo)", period: "2019‑2020" },
+                            { team: "Atlético Nacional", period: "2020‑2021" },
+                            { team: "San Lorenzo", period: "2021" },
+                            { team: "Lanús", period: "2021‑2023" },
+                            { team: "Deportivo Madryn", period: "2024‑ (activo)" }
+                        ]
+                    },
+                    {
+                        id: 27,
+                        firstname: "Iván",
+                        lastname: "Pillud",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Tiro Federal", period: "2007‑2010" },
+                            { team: "Newell's Old Boys (préstamo)", period: "2008‑2009" },
+                            { team: "Espanyol (préstamo)", period: "2009‑2010" },
+                            { team: "Racing Club", period: "2010‑2024" },
+                            { team: "Hellas Verona (préstamo)", period: "2013‑2014" },
+                            { team: "Central Córdoba (SdE)", period: "2024- (activo)" }
+                        ]
+                    }
+                    ,
+                    {
+                        id: 28,
+                        firstname: "Mauricio",
+                        lastname: "Caranta",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Instituto", period: "1999‑2004" },
+                            { team: "Santos Laguna", period: "2005‑2006" },
+                            { team: "Boca Juniors", period: "2007‑2008" },
+                            { team: "Lanús", period: "2009‑2012" },
+                            { team: "Rosario Central", period: "2012‑2015" },
+                            { team: "Talleres de Córdoba", period: "2016‑2021 (retiro)" }
+                        ]
+                    },
+                    {
+                        id: 29,
+                        firstname: "Mario",
+                        lastname: "Bolatti",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Belgrano", period: "2003‑2007" },
+                            { team: "Porto", period: "2007‑2009" },
+                            { team: "Huracán (préstamo)", period: "2009" },
+                            { team: "Fiorentina", period: "2010‑2011" },
+                            { team: "S. C. Internacional", period: "2011‑2015" },
+                            { team: "Racing Club (préstamo)", period: "2013" },
+                            { team: "Belgrano", period: "2015‑2017" },
+                            { team: "Boca Unidos", period: "2017‑2018" },
+                            { team: "C. A. General Paz Juniors", period: "2022‑2023" },
+                        ]
+                    },
+                    {
+                        id: 30,
+                        firstname: "Luciano",
+                        lastname: "Lollo",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Belgrano", period: "2007‑2015" },
+                            { team: "Racing Club (préstamo)", period: "2014‑2016" },
+                            { team: "River Plate", period: "2016‑2020" },
+                            { team: "Banfield", period: "2019‑2022" },
+                            { team: "Estudiantes de La Plata", period: "2022‑2024" },
+                            { team: "Newell's Old Boys", period: "2025‑ (activo)" }
+                        ]
+                    }
+                    ,
+                    {
+                        id: 31,
+                        firstname: "Cristian",
+                        lastname: "Lucchetti",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Banfield", period: "1996‑2003" },
+                            { team: "Santos Laguna", period: "2003‑2004" },
+                            { team: "Racing Club", period: "2004‑2005" },
+                            { team: "Banfield", period: "2005‑2010" },
+                            { team: "Boca Juniors", period: "2010‑2011" },
+                            { team: "Banfield", period: "2011‑2012" },
+                            { team: "Atlético Tucumán", period: "2012‑2021" },
+                            { team: "Gimnasia de Jujuy", period: "2022‑2023 (retiro)" }
+                        ]
+                    },
+                    {
+                        id: 32,
+                        firstname: "José",
+                        lastname: "Sand",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Colón", period: "1999‑2000" },
+                            { team: "Independiente Rivadavia", period: "2000‑2001" },
+                            { team: "Vitória (Brasil)", period: "2001‑2002" },
+                            { team: "Defensores de Belgrano", period: "2002‑2003" },
+                            { team: "River Plate", period: "2004‑2005" },
+                            { team: "Banfield", period: "2005‑2006" },
+                            { team: "Colón", period: "2006‑2007" },
+                            { team: "Lanús", period: "2007‑2009" },
+                            { team: "Al‑Ain (EAU)", period: "2009‑2011" },
+                            { team: "Deportivo de La Coruña (España, préstamo)", period: "2011" },
+                            { team: "Tijuana (México)", period: "2011‑2012" },
+                            { team: "Racing Club", period: "2012‑2013" },
+                            { team: "Tigre", period: "2013‑2014" },
+                            { team: "Argentinos Juniors", period: "2014" },
+                            { team: "Boca Unidos", period: "2014" },
+                            { team: "Aldosivi", period: "2015" },
+                            { team: "Lanús", period: "2016‑2018" },
+                            { team: "Deportivo Cali (Colombia)", period: "2018" },
+                            { team: "Lanús", period: "2019‑2023 (retiro)" }
+                        ]
+                    }
+                    ,
+                    {
+                        id: 33,
+                        firstname: "Alejandro",
+                        lastname: "Sánchez",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Platense", period: "2004‑2010" },
+                            { team: "Audax Italiano", period: "2011‑2014" },
+                            { team: "Nueva Chicago", period: "2014‑2017" },
+                            { team: "Atlético Tucumán", period: "2017‑2020" },
+                            { team: "Central Córdoba (SdE)", period: "2020‑2021" },
+                            { team: "O'Higgins", period: "2021" },
+                            { team: "Deportes Iquique", period: "2022" },
+                            { team: "Platense", period: "2022‑2023" },
+                            { team: "Atlanta", period: "2024" },
+                            { team: "Defensores Unidos (CADU)", period: "2025‑Act." }
+                        ]
+                    }
 
+                    ,
+                    {
+                        id: 34,
+                        firstname: "Matías",
+                        lastname: "Fritzler",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Lanús", period: "2004‑2013" },
+                            { team: "Hércules (España, préstamo)", period: "2010‑2011" },
+                            { team: "Kasımpaşa (Turquía)", period: "2013‑2015" },
+                            { team: "Lanús", period: "2015‑2016" },
+                            { team: "Huracán", period: "2016‑2017" },
+                            { team: "Colón", period: "2017‑2020" },
+                            { team: "Danubio (Uruguay)", period: "2020‑2021" },
+                            { team: "Agropecuario", period: "2022 (retiro)" }
+                        ]
+                    },
+                    {
+                        id: 35,
+                        firstname: "Daniel",
+                        lastname: "Montenegro",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Huracán", period: "1997‑1999" },
+                            { team: "Independiente", period: "1999" },
+                            { team: "Marseille (Francia)", period: "2000‑2002" },
+                            { team: "Zaragoza (España, préstamo)", period: "2000‑2001" },
+                            { team: "Osasuna (España, préstamo)", period: "2001‑2002" },
+                            { team: "Huracán (Arg, préstamo)", period: "2002" },
+                            { team: "Independiente", period: "2002‑2003" },
+                            { team: "River Plate", period: "2003‑2004" },
+                            { team: "Saturn (Rusia)", period: "2004‑2005" },
+                            { team: "River Plate", period: "2005‑2006" },
+                            { team: "Independiente", period: "2006‑2009" },
+                            { team: "Club América (México)", period: "2009‑2012" },
+                            { team: "Independiente", period: "2013‑2014" },
+                            { team: "Huracán", period: "2015‑2018 (retiro)" }
+                        ]
+                    }
+                    ,
+                    {
+                        id: 36,
+                        firstname: "Carlos",
+                        lastname: "Olave",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Belgrano", period: "1995‑1997" },
+                            { team: "Bolívar (Bolivia)", period: "1998‑1999" },
+                            { team: "Belgrano", period: "1999‑2002" },
+                            { team: "Gimnasia y Esgrima La Plata", period: "2002‑2004" },
+                            { team: "Real Murcia (España)", period: "2004‑2005" },
+                            { team: "River Plate", period: "2006" },
+                            { team: "Gimnasia y Esgrima La Plata", period: "2006‑2007" },
+                            { team: "Belgrano", period: "2007‑2016" },
+                            { team: "Las Palmas", period: "2017 (retiro)" }
+                        ]
+                    }
+
+                    ,
+                    {
+                        id: 37,
+                        firstname: "Éder",
+                        lastname: "Balanta",
+                        nationality: "Colombia",
+                        career: [
+                            { team: "River Plate", period: "2013‑2016" },
+                            { team: "F.C. Basilea", period: "2016-2019" },
+                            { team: "Club Brujas", period: "2019-2024" },
+                            { team: "F.C. Schalke 04 (Prestamo)", period: "2023" },
+                            { team: "América de Cali", period: "2024-Presente" }
+                        ]
+                    },
+                    {
+                        id: 38,
+                        firstname: "Luciano",
+                        lastname: "Abecasis",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "River Plate", period: "2011‑2013" },
+                            { team: "Quilmes", period: "2013" },
+                            { team: "Pescara", period: "2014" },
+                            { team: "Godoy Cruz", period: "2016‑2019" },
+                            { team: "Lanús", period: "2019‑2020" },
+                            { team: "Libertad", period: "2020" },
+                            { team: "Banfield", period: "2021‑2022" },
+                            { team: "Independiente Rivadavia", period: "2023-2024" },
+                        ]
+                    },
+                    {
+                        id: 39,
+                        firstname: "Leandro",
+                        lastname: "Grimi",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Huracán", period: "2004‑2006" },
+                            { team: "Racing Club", period: "2006" },
+                            { team: "Milan", period: "2007" },
+                            { team: "Siena (préstamo)", period: "2007" },
+                            { team: "Sporting CP", period: "2008‑2013" },
+                            { team: "Genk (préstamo)", period: "2011‑2012" },
+                            { team: "Godoy Cruz (préstamo)", period: "2012‑2013" },
+                            { team: "Godoy Cruz", period: "2013‑2014" },
+                            { team: "Racing Club", period: "2014‑2018" },
+                            { team: "Newell's Old Boys", period: "2018‑2020" },
+                            { team: "Huracán", period: "2020‑2021 (retiro)" }
+                        ]
+                    },
+                    {
+                        id: 40,
+                        firstname: "Gabriel",
+                        lastname: "Hauche",
+                        nationality: "Argentina",
+                        career: [
+                            { team: "Temperley", period: "2004‑2006" },
+                            { team: "Argentinos Juniors", period: "2006‑2009" },
+                            { team: "Racing Club", period: "2010‑2014" },
+                            { team: "Chievo Verona (préstamo)", period: "2013" },
+                            { team: "Tijuana (México)", period: "2014‑2018" },
+                            { team: "Toluca (México)", period: "2017‑2018" },
+                            { team: "Millonarios (Colombia)", period: "2018" },
+                            { team: "Argentinos Juniors", period: "2019‑2021" },
+                            { team: "Aldosivi", period: "2021" },
+                            { team: "Racing Club", period: "2022‑2023" },
+                            { team: "Unión La Calera", period: "2024" },
+                            { team: "Sarmiento", period: "2024-Presente" }
+                        ]
+                    }
                 ];
+            }
+
+            selectLevel(level) {
+                this.currentLevel = level;
+                this.startGame();
             }
 
             async startGame() {
                 try {
                     this.showLoading();
-                    await new Promise(resolve => setTimeout(resolve, 1500)); // Simular carga
-                    
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+
                     const player = this.getRandomPlayer();
                     if (player) {
                         this.currentPlayer = player;
@@ -748,28 +1274,37 @@
             }
 
             showLoading() {
+                const levelText = this.currentLevel === 'intermediate' ? 'intermedio' : 'difícil';
                 this.gameContainer.innerHTML = `
                     <div class="loading">
                         <div class="spinner"></div>
-                        <p>Cargando jugador argentino...</p>
+                        <p>Cargando jugador de nivel ${levelText}...</p>
                     </div>
                 `;
             }
 
             getRandomPlayer() {
-                const randomIndex = Math.floor(Math.random() * this.playersDatabase.length);
-                const player = this.playersDatabase[randomIndex];
-                console.log(`Jugador seleccionado: ${player.firstname} ${player.lastname}`);
+                const playersArray = this.currentLevel === 'intermediate' ? this.intermediatePlayers : this.difficultPlayers;
+                const randomIndex = Math.floor(Math.random() * playersArray.length);
+                const player = playersArray[randomIndex];
+                console.log(`Jugador seleccionado (${this.currentLevel}): ${player.firstname} ${player.lastname}`);
                 return player;
             }
 
             displayPlayerCareer() {
                 const career = this.currentPlayer.career;
-                const careerHtml = career.map(period => 
+                const careerHtml = career.map(period =>
                     `<div class="team-item">${period.team} (${period.period})</div>`
                 ).join('');
 
+                const levelText = this.currentLevel === 'intermediate' ? 'Intermedio ⭐' : 'Difícil 🔥';
+                const levelClass = this.currentLevel === 'intermediate' ? 'intermediate' : 'difficult';
+
                 this.gameContainer.innerHTML = `
+                    <div class="current-level level-${levelClass}">
+                        Nivel: ${levelText}
+                    </div>
+                    
                     <div class="game-area">
                         <div class="player-photo">⚽</div>
                         
@@ -793,6 +1328,9 @@
                                 <button class="btn btn-secondary" onclick="game.startGame()">
                                     🔄 Nuevo Jugador
                                 </button>
+                                <button class="btn btn-back" onclick="game.goToLevelSelection()">
+                                    ↩️ Cambiar Nivel
+                                </button>
                             </div>
                         </div>
                         
@@ -800,44 +1338,41 @@
                     </div>
                 `;
 
-                // Agregar event listener para Enter
                 document.getElementById('playerGuess').addEventListener('keypress', (e) => {
                     if (e.key === 'Enter') {
                         this.checkGuess();
                     }
                 });
 
-                // Focus en el input
                 document.getElementById('playerGuess').focus();
             }
 
             checkGuess() {
                 const guess = document.getElementById('playerGuess').value.trim();
                 const resultDiv = document.getElementById('result');
-                
+
                 if (!guess) {
                     resultDiv.innerHTML = '<div class="incorrect">Por favor, escribe un nombre.</div>';
                     return;
                 }
-                
+
                 const playerFullName = `${this.currentPlayer.firstname} ${this.currentPlayer.lastname}`.toLowerCase();
                 const guessLower = guess.toLowerCase();
-                
-                // Verificar coincidencia exacta o parcial (más flexible)
-                const isCorrect = playerFullName === guessLower || 
-                                 playerFullName.includes(guessLower) || 
-                                 guessLower.includes(playerFullName) ||
-                                 this.checkPartialMatch(playerFullName, guessLower);
-                
+
+                const isCorrect = playerFullName === guessLower ||
+                    playerFullName.includes(guessLower) ||
+                    guessLower.includes(playerFullName) ||
+                    this.checkPartialMatch(playerFullName, guessLower);
+
                 if (isCorrect) {
+                    const levelEmoji = this.currentLevel === 'intermediate' ? '⭐' : '🔥';
                     resultDiv.innerHTML = `
                         <div class="correct">
                             🎉 ¡Correcto! Era ${this.currentPlayer.firstname} ${this.currentPlayer.lastname}
-                            <br><small>¡Bien hecho! Conoces el fútbol argentino</small>
+                            <br><small>¡Excelente! Nivel ${this.currentLevel === 'intermediate' ? 'Intermedio' : 'Difícil'} ${levelEmoji}</small>
                         </div>
                     `;
-                    
-                    // Deshabilitar input y botón verificar
+
                     document.getElementById('playerGuess').disabled = true;
                     const verifyBtn = document.querySelector('.btn-primary');
                     if (verifyBtn) verifyBtn.disabled = true;
@@ -852,10 +1387,9 @@
             }
 
             checkPartialMatch(fullName, guess) {
-                // Dividir nombres para comparar por partes
                 const fullNameParts = fullName.split(' ');
                 const guessParts = guess.split(' ');
-                
+
                 // Si coincide alguna parte significativa
                 for (const guessPart of guessParts) {
                     if (guessPart.length > 3) { // Solo partes de más de 3 caracteres
@@ -866,8 +1400,36 @@
                         }
                     }
                 }
-                
+
                 return false;
+            }
+
+            goToLevelSelection() {
+                this.currentLevel = null;
+                this.currentPlayer = null;
+                this.gameContainer.innerHTML = `
+                    <div class="level-selection">
+                        <h3 style="color: #2c3e50; margin-bottom: 25px; font-size: 1.5em;">Elige tu nivel de dificultad</h3>
+                        
+                        <div class="level-card intermediate" onclick="game.selectLevel('intermediate')">
+                            <div class="level-icon">⭐</div>
+                            <h4 class="level-title">Nivel Intermedio</h4>
+                            <p class="level-description">Jugadores reconocidos mundialmente</p>
+                            <div class="level-examples">
+                                Ejemplos: Messi, Maradona, Di María, Agüero, Mascherano...
+                            </div>
+                        </div>
+
+                        <div class="level-card difficult" onclick="game.selectLevel('difficult')">
+                            <div class="level-icon">🔥</div>
+                            <h4 class="level-title">Nivel Difícil</h4>
+                            <p class="level-description">Jugadores del fútbol argentino menos conocidos</p>
+                            <div class="level-examples">
+                                Para verdaderos conocedores del fútbol local argentino
+                            </div>
+                        </div>
+                    </div>
+                `;
             }
 
             showError(message) {
@@ -877,6 +1439,9 @@
                         <p>${message}</p>
                         <button class="btn btn-primary" onclick="game.startGame()" style="margin-top: 15px;">
                             🔄 Intentar de nuevo
+                        </button>
+                        <button class="btn btn-back" onclick="game.goToLevelSelection()" style="margin-top: 15px;">
+                            ↩️ Volver a niveles
                         </button>
                     </div>
                 `;
@@ -890,4 +1455,5 @@
         };
     </script>
 </body>
+
 </html>
